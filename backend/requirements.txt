@@ -7,3 +7,4 @@ strands-agents>=0.1.0
 python-dotenv>=1.0.1
 faster-whisper>=1.1.0
 imageio-ffmpeg>=0.5.1
+SpeechRecognition
