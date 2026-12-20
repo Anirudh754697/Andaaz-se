@@ -17,7 +17,7 @@ import {
 import UploadBox from './components/UploadBox.jsx';
 import StepCard from './components/StepCard.jsx';
 
-const API_BASE = 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const SAMPLE_DURATION_SEC = 95;
 
 const PIPELINE_STEPS = [
@@ -169,7 +169,7 @@ export default function App() {
     setCurrentTime(sec);
     if (videoRef.current && videoUrl) {
       videoRef.current.currentTime = sec;
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch(() => { });
     }
   };
 
@@ -283,13 +283,12 @@ export default function App() {
                   return (
                     <div
                       key={st.id}
-                      className={`flex items-center gap-2 text-xs ${
-                        isDone
+                      className={`flex items-center gap-2 text-xs ${isDone
                           ? 'text-emerald-800 font-medium'
                           : isCurrent
                             ? 'text-halwa-800 font-semibold'
                             : 'text-chai-700/50'
-                      }`}
+                        }`}
                     >
                       {isDone ? (
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
@@ -433,9 +432,8 @@ export default function App() {
                           <tr
                             key={`${ing.item}-${idx}`}
                             onClick={() => toggleIngredient(idx)}
-                            className={`cursor-pointer transition ${
-                              checked ? 'bg-emerald-50/40 opacity-65' : 'hover:bg-halwa-50/40'
-                            }`}
+                            className={`cursor-pointer transition ${checked ? 'bg-emerald-50/40 opacity-65' : 'hover:bg-halwa-50/40'
+                              }`}
                           >
                             <td className="px-4 py-2.5">
                               <input
@@ -447,9 +445,8 @@ export default function App() {
                               />
                             </td>
                             <td
-                              className={`px-3 py-2.5 font-medium text-chai-900 ${
-                                checked ? 'line-through' : ''
-                              }`}
+                              className={`px-3 py-2.5 font-medium text-chai-900 ${checked ? 'line-through' : ''
+                                }`}
                             >
                               {ing.item}
                             </td>
@@ -484,22 +481,20 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setViewMode('beginner')}
-                      className={`rounded-lg px-3 py-1.5 transition ${
-                        viewMode === 'beginner'
+                      className={`rounded-lg px-3 py-1.5 transition ${viewMode === 'beginner'
                           ? 'bg-halwa-600 text-white'
                           : 'text-chai-700 hover:bg-chai-50'
-                      }`}
+                        }`}
                     >
                       Beginner Mode
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode('dadi')}
-                      className={`rounded-lg px-3 py-1.5 transition ${
-                        viewMode === 'dadi'
+                      className={`rounded-lg px-3 py-1.5 transition ${viewMode === 'dadi'
                           ? 'bg-halwa-600 text-white'
                           : 'text-chai-700 hover:bg-chai-50'
-                      }`}
+                        }`}
                     >
                       Dadi’s Original Words
                     </button>
