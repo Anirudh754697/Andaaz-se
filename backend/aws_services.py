@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import mimetypes
 import os
 import re
 import shutil
@@ -161,34 +162,63 @@ def parse_custom_transcript(raw_text: str) -> list[dict]:
 
 
 def upload_to_s3(file_bytes: bytes, filename: str, on_status: StatusCallback = None) -> tuple[str, str]:
-    """Always save a local copy for browser playback / Whisper fallback, and upload to S3 in AWS mode.
+    """Always save a local copy for Whisper fallback, and return a presigned S3 GET URL in AWS mode.
 
     Returns:
         Tuple of ``(media_uri, playback_url)``.
+        - In AWS mode (when S3 succeeds): ``playback_url`` is a 1-hour presigned HTTPS GET URL.
+        - In Mock mode (or if S3 is unavailable): ``playback_url`` is ``/uploads/<safe_name>``.
     """
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     safe_name = _sanitize_filename(filename)
     local_path = UPLOADS_DIR / safe_name
     local_path.write_bytes(file_bytes)
-    playback_url = f"http://localhost:8000/uploads/{safe_name}"
+    fallback_url = f"/uploads/{safe_name}"
 
     if USE_MOCK_AWS:
         _emit(on_status, f"Saved upload locally ({safe_name}) — Local Offline Mode")
-        return str(local_path), playback_url
+        return str(local_path), fallback_url
 
     import boto3
 
+    content_type, _ = mimetypes.guess_type(filename)
+    if not content_type:
+        ext = Path(filename).suffix.lower()
+        content_type = {
+            ".mp4": "video/mp4",
+            ".mov": "video/quicktime",
+            ".webm": "video/webm",
+            ".mp3": "audio/mpeg",
+            ".m4a": "audio/mp4",
+            ".wav": "audio/wav",
+        }.get(ext, "video/mp4")
+
     _emit(on_status, f"Uploading {filename} to Amazon S3 (s3://{AWS_S3_BUCKET})...")
     s3_key = f"uploads/{safe_name}"
-    s3_client = boto3.client("s3", region_name=AWS_REGION)
-    s3_client.put_object(
-        Bucket=AWS_S3_BUCKET,
-        Key=s3_key,
-        Body=file_bytes,
-    )
-    media_uri = f"s3://{AWS_S3_BUCKET}/{s3_key}"
-    _emit(on_status, f"Uploaded to {media_uri}")
-    return media_uri, playback_url
+    try:
+        s3_client = boto3.client("s3", region_name=AWS_REGION)
+        s3_client.put_object(
+            Bucket=AWS_S3_BUCKET,
+            Key=s3_key,
+            Body=file_bytes,
+            ContentType=content_type,
+        )
+        presigned_url = s3_client.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": AWS_S3_BUCKET,
+                "Key": s3_key,
+                "ResponseContentType": content_type,
+            },
+            ExpiresIn=3600,
+        )
+        media_uri = f"s3://{AWS_S3_BUCKET}/{s3_key}"
+        _emit(on_status, f"Uploaded to {media_uri} (presigned streaming URL ready)")
+        return media_uri, presigned_url
+    except Exception as exc:
+        logger.warning("S3 upload/presign failed (%s); falling back to local %s.", exc, fallback_url)
+        _emit(on_status, f"S3 unavailable — falling back to local playback ({safe_name})")
+        return str(local_path), fallback_url
 
 
 def _resolve_local_path(media_uri: str, local_path: Optional[str] = None) -> Optional[Path]:

@@ -7,6 +7,7 @@ import json
 import logging
 from pathlib import Path
 from typing import AsyncGenerator, Optional
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -137,7 +138,8 @@ async def process_recipe_stream(
                 if USE_MOCK_AWS
                 else "2. Transcribing Hindi/Hinglish Audio via Amazon Transcribe…",
             )
-            local_file_path = str(UPLOADS_DIR / Path(playback_url).name)
+            local_name = Path(urlparse(media_uri).path).name if media_uri.startswith("s3://") else Path(media_uri).name
+            local_file_path = str(UPLOADS_DIR / local_name)
             transcript = transcribe_media(
                 media_uri,
                 on_status=lambda msg: emit_status(2, f"2. {msg}"),
@@ -223,7 +225,8 @@ async def process_recipe(
 
     filename = Path(file.filename or "recipe.mp4").name
     media_uri, playback_url = upload_to_s3(file_bytes, filename)
-    local_file_path = str(UPLOADS_DIR / Path(playback_url).name)
+    local_name = Path(urlparse(media_uri).path).name if media_uri.startswith("s3://") else Path(media_uri).name
+    local_file_path = str(UPLOADS_DIR / local_name)
     transcript = transcribe_media(media_uri, local_path=local_file_path)
     recipe, tool_calls, engine = process_transcript_with_strands(transcript, is_sample=False)
 

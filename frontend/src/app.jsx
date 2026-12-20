@@ -31,6 +31,17 @@ function formatClock(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function resolveVideoUrl(rawUrl) {
+  if (!rawUrl) return null;
+  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+    return rawUrl;
+  }
+  if (rawUrl.startsWith('/')) {
+    return `${API_BASE.replace(/\/$/, '')}${rawUrl}`;
+  }
+  return rawUrl;
+}
+
 export default function App() {
   const videoRef = useRef(null);
   const [videoUrl, setVideoUrl] = useState(null);
@@ -124,7 +135,7 @@ export default function App() {
           } else if (event.type === 'error') {
             throw new Error(event.detail || 'Pipeline error.');
           } else if (event.type === 'result') {
-            setVideoUrl(event.video_url || null);
+            setVideoUrl(resolveVideoUrl(event.video_url || event.recipe?.video_url || null));
             setIsSample(Boolean(event.is_sample));
             setMockAws(Boolean(event.mock_aws));
             setRecipe(event.recipe || null);
@@ -166,9 +177,10 @@ export default function App() {
   };
 
   const handleSeek = (sec) => {
-    setCurrentTime(sec);
+    const targetSec = Number(sec) || 0;
+    setCurrentTime(targetSec);
     if (videoRef.current && videoUrl) {
-      videoRef.current.currentTime = sec;
+      videoRef.current.currentTime = targetSec;
       videoRef.current.play().catch(() => { });
     }
   };
@@ -211,8 +223,9 @@ export default function App() {
             {videoUrl ? (
               <video
                 ref={videoRef}
-                src={videoUrl}
+                src={resolveVideoUrl(videoUrl)}
                 controls
+                preload="metadata"
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 className="aspect-video w-full bg-black object-contain"
               />
