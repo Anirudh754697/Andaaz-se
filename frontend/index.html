@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Andaaz Se — Dadi's Wisdom, Exact Measurements</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              halwa: {
+                50: '#fff8f2',
+                100: '#ffede0',
+                200: '#ffd5b8',
+                400: '#f5924f',
+                500: '#e66c25',
+                600: '#c94f15',
+                700: '#a33a12',
+                800: '#7f2d14',
+                900: '#4a1b0d',
+              },
+              chai: {
+                50: '#fcfaf7',
+                100: '#f5efe6',
+                200: '#e8dccb',
+                300: '#d5c1a8',
+                700: '#5c4430',
+                800: '#3d2b1d',
+                900: '#291c12',
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-chai-50 text-chai-900 font-sans antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
